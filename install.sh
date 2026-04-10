@@ -198,6 +198,14 @@ install_file() {
   mkdir -p "$(dirname "$target_file")"
   backup_if_needed "$target_file" "$target_file.pre-dotfiles-backup"
   cp "$source_file" "$target_file"
+  normalize_file_line_endings "$target_file"
+}
+
+normalize_file_line_endings() {
+  local target_file="$1"
+
+  [[ -f "$target_file" ]] || return
+  sed -i 's/\r$//' "$target_file"
 }
 
 sync_dir() {
@@ -207,6 +215,17 @@ sync_dir() {
   rm -rf "$target_dir"
   mkdir -p "$(dirname "$target_dir")"
   cp -R "$source_dir" "$target_dir"
+  normalize_tree_line_endings "$target_dir"
+}
+
+normalize_tree_line_endings() {
+  local target_dir="$1"
+
+  [[ -d "$target_dir" ]] || return
+
+  find "$target_dir" -type f \
+    \( -name '*.zsh' -o -name '*.zsh-theme' -o -name '*.sh' -o -name '.version' -o -name '.revision-hash' \) \
+    -exec sed -i 's/\r$//' {} +
 }
 
 install_oh_my_zsh() {
